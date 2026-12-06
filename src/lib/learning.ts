@@ -117,6 +117,27 @@ export async function nextLessonHref(userId: string): Promise<{ href: string; ti
   return l ? { href: `/lessons/${l.id}`, title: l.title_ar } : { href: `/lessons/test/${cur}`, title: `اختبار نهاية ${cur}` };
 }
 
+/** New words per day by study time (≈10 words / 15 min of the words section). */
+export const NEW_WORDS_PER_DAY: Record<number, number> = { 1: 10, 2: 20, 3: 30 };
+async function planRows(userId: string, plan: StudyPlan, date: string) {
+  const db = supabaseAdmin();
+  const levels = await getUserLevels(userId);
+  const cur = highestUnlocked(levels);
+  const wordLevel = !cur || cur === "A0" ? "A1" : cur;
+  const [next, { count: due }] = await Promise.all([
+    nextLessonHref(userId),
+    db.from("user_words").select("word_id", { count: "exact", head: true }).eq("user_id", userId).lte("due_at", new Date().toISOString()),
+  ]);
+  const nWords = NEW_WORDS_PER_DAY[Math.min(3, Math.max(1, Math.round(plan.daily_hours)))] ?? 10;
+  return buildPlan(plan.daily_hours).map((it, i) => {
+    let title_ar: string = PLAN_META[it.kind].title; let href: string = PLAN_META[it.kind].href;
+    if (it.kind === "grammar" && next) { title_ar = `${PLAN_META.grammar.title}: ${next.title}`; href = next.href; }
+    if (it.kind === "words") { title_ar = `${PLAN_META.words.title}: ${nWords} كلمات من مستوى ${wordLevel}`; href = `/words?level=${wordLevel}`; }
+    if (it.kind === "review") { title_ar = due ? `${PLAN_META.review.title} (${due} مستحقة)` : PLAN_META.review.title; }
+    return { user_id: userId, plan_date: date, kind: it.kind, minutes: it.minutes, sort_order: i, title_ar, href };
+  });
+}
+
 /** Ensures today's plan rows exist (idempotent). */
 export async function ensureTodayPlan(userId: string, plan: StudyPlan) {
   const db = supabaseAdmin();
@@ -124,12 +145,7 @@ export async function ensureTodayPlan(userId: string, plan: StudyPlan) {
   const { data: existing } = await db.from("daily_plan_items").select("id, kind, title_ar, minutes, href, sort_order, done_at")
     .eq("user_id", userId).eq("plan_date", date).order("sort_order");
   if (existing && existing.length) return { date, items: existing };
-  const next = await nextLessonHref(userId);
-  const rows = buildPlan(plan.daily_hours).map((it, i) => ({
-    user_id: userId, plan_date: date, kind: it.kind, minutes: it.minutes, sort_order: i,
-    title_ar: it.kind === "grammar" && next ? `${PLAN_META.grammar.title}: ${next.title}` : PLAN_META[it.kind].title,
-    href: it.kind === "grammar" && next ? next.href : PLAN_META[it.kind].href,
-  }));
+  const rows = await planRows(userId, plan, date);
   await db.from("daily_plan_items").upsert(rows, { onConflict: "user_id,plan_date,kind", ignoreDuplicates: true });
   const { data } = await db.from("daily_plan_items").select("id, kind, title_ar, minutes, href, sort_order, done_at")
     .eq("user_id", userId).eq("plan_date", date).order("sort_order");
@@ -142,12 +158,7 @@ export async function rebuildTodayPlan(userId: string, plan: StudyPlan) {
   await db.from("daily_plan_items").delete().eq("user_id", userId).eq("plan_date", date).is("done_at", null);
   const { data: left } = await db.from("daily_plan_items").select("id").eq("user_id", userId).eq("plan_date", date);
   if (!left?.length) return ensureTodayPlan(userId, plan);
-  const next = await nextLessonHref(userId);
-  const rows = buildPlan(plan.daily_hours).map((it, i) => ({
-    user_id: userId, plan_date: date, kind: it.kind, minutes: it.minutes, sort_order: i,
-    title_ar: it.kind === "grammar" && next ? `${PLAN_META.grammar.title}: ${next.title}` : PLAN_META[it.kind].title,
-    href: it.kind === "grammar" && next ? next.href : PLAN_META[it.kind].href,
-  }));
+  const rows = await planRows(userId, plan, date);
   await db.from("daily_plan_items").upsert(rows, { onConflict: "user_id,plan_date,kind", ignoreDuplicates: true });
   await db.from("daily_goals").update({ target_minutes: plan.daily_hours * 60 }).eq("user_id", userId).eq("goal_date", date);
 }
