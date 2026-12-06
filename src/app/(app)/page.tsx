@@ -24,9 +24,9 @@ export default async function Home() {
       </div>
       <Link href={level ? "/today" : "/lessons/placement"} className="btn-primary mt-6 w-full py-3 text-base">
         {level ? "📅 ابدأ خطة اليوم" : "🧭 ابدأ باختبار تحديد المستوى"}</Link>
-      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <div className="stagger mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {NAV.slice(1).map((n) => (
-          <Link key={n.href} href={n.href} className="card flex flex-col items-center gap-2 py-6 hover:border-brand-500">
+          <Link key={n.href} href={n.href} className="card card-hover flex flex-col items-center gap-2 py-6">
             <span className="text-3xl">{n.icon}</span><span className="text-sm font-medium">{n.label}</span>
           </Link>
         ))}

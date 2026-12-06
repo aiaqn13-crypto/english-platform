@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "seed:owner": "node scripts/seed-owner.mjs"
+    "seed:owner": "node scripts/seed-owner.mjs",
+    "audio:generate": "node scripts/generate-audio.mjs",
+    "words:seed": "node scripts/build-words-seed.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",

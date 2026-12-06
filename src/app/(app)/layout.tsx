@@ -16,7 +16,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <div className="min-h-screen lg:flex">
       <Sidebar name={user.name} isStaff={isStaff(user.role)} />
-      <main className="flex-1 p-4 lg:p-8">{children}</main>
+      <main className="min-w-0 flex-1 p-4 lg:p-8">{children}</main>
       <ReminderClient enabled={plan.reminder_enabled} time={plan.reminder_time.slice(0, 5)} achieved={!!goal?.achieved_at} date={date} />
       <Watermark name={user.name} id={user.id} fullscreen />
     </div>

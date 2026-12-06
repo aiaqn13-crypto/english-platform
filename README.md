@@ -121,3 +121,6 @@ public/                             manifest, sw.js, offline.html, icons
 
 ## نقاط
 تمرين صحيح (أول مرة): نقاط التمرين (1 افتراضياً) · إكمال درس: 10 · جزء من الخطة: 5 · الهدف اليومي: 20 · اجتياز مستوى: 50 · تحديد المستوى: 10.
+
+## المرحلة 3 — الكلمات والمراجعة المتباعدة
+راجع `CHANGES-batch1.md`: Migration `0003_words.sql`، بذور `supabase/seed/words_*.sql` (Oxford 3000)، صفحات `/words` و`/my-words`، وتوليد الأصوات بـ `npm run audio:generate` (يتطلب `OPENAI_API_KEY`).
