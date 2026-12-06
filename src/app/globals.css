@@ -14,3 +14,24 @@ body { @apply bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 a
 .label { @apply mb-1 block text-sm font-medium text-slate-600 dark:text-slate-300; }
 .badge { @apply inline-block rounded-full px-2 py-0.5 text-xs font-medium; }
 .no-select { -webkit-user-select: none; user-select: none; }
+
+/* ---------- motion (batch1) ---------- */
+.card { @apply transition-[box-shadow,transform,border-color] duration-200; }
+.card-hover { @apply cursor-pointer hover:-translate-y-0.5 hover:border-brand-500 hover:shadow-md motion-reduce:hover:translate-y-0; }
+.btn { @apply active:scale-[0.97] motion-reduce:active:scale-100; }
+.stagger > * { @apply animate-fade-up; animation-fill-mode: both; }
+.stagger > *:nth-child(1) { animation-delay: 0ms; }  .stagger > *:nth-child(2) { animation-delay: 40ms; }
+.stagger > *:nth-child(3) { animation-delay: 80ms; } .stagger > *:nth-child(4) { animation-delay: 120ms; }
+.stagger > *:nth-child(5) { animation-delay: 160ms; } .stagger > *:nth-child(6) { animation-delay: 200ms; }
+.stagger > *:nth-child(7) { animation-delay: 240ms; } .stagger > *:nth-child(8) { animation-delay: 280ms; }
+.stagger > *:nth-child(n+9) { animation-delay: 300ms; }
+/* 3D flip card */
+.flip { perspective: 1200px; }
+.flip-inner { @apply relative h-full w-full transition-transform duration-500; transform-style: preserve-3d; }
+.flip.flipped .flip-inner { transform: rotateY(180deg); }
+.flip-face { @apply absolute inset-0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.flip-back { transform: rotateY(180deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
